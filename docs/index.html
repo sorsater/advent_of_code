@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Grattis på födelsedagen!</title>
+<style>
+  :root {
+    --bg: #f6f1ec;
+    --card: #1d1d1f;
+    --card-2: #3a2a2f;
+    --accent: #d8b4a0;
+    --text: #fbf7f4;
+    --muted: #b9aaa3;
+    --ink: #2a2024;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px 16px;
+    overflow-x: hidden;
+  }
+  .wrap { width: 100%; max-width: 420px; text-align: center; }
+
+  /* Wrapped state */
+  .gift {
+    cursor: pointer; border: 0; background: none; padding: 0;
+    display: block; margin: 0 auto; width: 200px;
+    animation: wobble 2.4s ease-in-out infinite;
+  }
+  .gift svg { width: 100%; height: auto; display: block; }
+  .hint { margin-top: 20px; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: #7a6a66; }
+  @keyframes wobble {
+    0%, 70%, 100% { transform: rotate(0); }
+    75% { transform: rotate(-6deg); } 80% { transform: rotate(6deg); }
+    85% { transform: rotate(-4deg); } 90% { transform: rotate(3deg); }
+  }
+
+  /* Card */
+  .card {
+    display: none;
+    position: relative; overflow: hidden;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--card) 0%, var(--card-2) 100%);
+    color: var(--text);
+    padding: 32px 26px 26px;
+    text-align: left;
+    box-shadow: 0 20px 50px rgba(40, 20, 25, .35);
+    aspect-ratio: 1.586 / 1;
+    min-height: 240px;
+  }
+  .card.show { display: flex; flex-direction: column; animation: pop .7s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes pop { from { transform: scale(.6) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .card::after {
+    content: ""; position: absolute; inset: -50%;
+    background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.18) 50%, transparent 60%);
+    animation: shine 3.5s ease-in-out 1s infinite;
+  }
+  @keyframes shine { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+  .label { font-size: 11px; letter-spacing: .25em; text-transform: uppercase; color: var(--accent); }
+  .title { font-size: 26px; font-weight: 300; margin: 8px 0 0; line-height: 1.15; }
+  .title b { font-weight: 600; }
+  .spacer { flex: 1; }
+  .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .amount { font-size: 34px; font-weight: 600; letter-spacing: -.01em; }
+  .to { font-size: 13px; color: var(--muted); text-align: right; }
+  .to strong { display: block; color: var(--text); font-size: 15px; font-weight: 500; }
+
+  .message {
+    display: none; margin-top: 26px; font-size: 17px; line-height: 1.5; color: var(--ink);
+  }
+  .message.show { display: block; animation: fade 1s .5s both; }
+  .message .sig { margin-top: 10px; font-style: italic; color: #7a6a66; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .confetti { position: fixed; top: -12px; width: 9px; height: 14px; pointer-events: none; z-index: 10; }
+  @media (prefers-reduced-motion: reduce) {
+    .gift, .card::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <button class="gift" id="gift" aria-label="Öppna din present">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <rect x="20" y="80" width="160" height="110" rx="6" fill="#3a2a2f"/>
+      <rect x="10" y="58" width="180" height="32" rx="6" fill="#1d1d1f"/>
+      <rect x="88" y="58" width="24" height="132" fill="#d8b4a0"/>
+      <path d="M100 58 C 70 20, 40 30, 55 52 C 62 60, 85 60, 100 58 Z" fill="#d8b4a0"/>
+      <path d="M100 58 C 130 20, 160 30, 145 52 C 138 60, 115 60, 100 58 Z" fill="#c99d86"/>
+    </svg>
+  </button>
+  <p class="hint" id="hint">Tryck för att öppna</p>
+
+  <section class="card" id="card" aria-live="polite">
+    <div class="label">Presentkort · Födelsedag</div>
+    <p class="title">Gäller för <b>ett par nya</b><br>lululemon-tights</p>
+    <div class="spacer"></div>
+    <div class="row">
+      <div class="amount" id="amount"></div>
+      <div class="to">Till<strong id="to"></strong></div>
+    </div>
+  </section>
+
+  <div class="message" id="message">
+    <p id="note"></p>
+    <p class="sig" id="from"></p>
+  </div>
+</main>
+
+<script>
+  // Ändra här
+  const GIFT = {
+    to: "Felicia",
+    amount: "1 500 kr",
+    note: "Grattis Love, du får välja själv vilka du vill ha 😊 ❤️",
+    from: "Puss och kram, Michael",
+  };
+
+  document.getElementById("to").textContent = GIFT.to;
+  document.getElementById("amount").textContent = GIFT.amount;
+  document.getElementById("note").textContent = GIFT.note;
+  document.getElementById("from").textContent = GIFT.from;
+
+  const colors = ["#d8b4a0", "#c0392b", "#1d1d1f", "#e8c9b9", "#8e5a6b"];
+  function confetti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (let i = 0; i < 90; i++) {
+      const c = document.createElement("div");
+      c.className = "confetti";
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.background = colors[i % colors.length];
+      document.body.appendChild(c);
+      const dx = (Math.random() - .5) * 200;
+      c.animate([
+        { transform: "translate(0,0) rotate(0)" },
+        { transform: `translate(${dx}px, ${innerHeight + 40}px) rotate(${Math.random() * 720}deg)` }
+      ], { duration: 2200 + Math.random() * 1800, delay: Math.random() * 400, easing: "cubic-bezier(.2,.6,.4,1)", fill: "forwards" })
+        .onfinish = () => c.remove();
+    }
+  }
+
+  document.getElementById("gift").addEventListener("click", () => {
+    document.getElementById("gift").style.display = "none";
+    document.getElementById("hint").style.display = "none";
+    document.getElementById("card").classList.add("show");
+    document.getElementById("message").classList.add("show");
+    confetti();
+  });
+</script>
+</body>
+</html>
