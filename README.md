@@ -2,7 +2,10 @@
 One repo for all years  
 Written in python and jupyter notebooks
 
-Total stars: 446
+Total stars: 448
+
+## 2026: 2 stars
+Day 1: :star2:  
 
 ## 2025: 24 stars
 All done
